@@ -2,6 +2,8 @@
 
 Typed, local artifacts for coding agents. Ask your agent for a doc, a wiki, a deck, a dashboard, a design canvas, a diagram or a small app, and it builds a consistent HTML page on your machine instead of a one-off file. Browse everything in a local gallery.
 
+![The agent-artifacts gallery: a tile per type and a card per artifact](docs/gallery.png)
+
 - **Types, not blank pages.** Seven artifact types, each a fixed shell (shared CSS/JS) plus writing rules. The agent fills in content; the type owns the look. Change a type once and every artifact of that type follows.
 - **A local gallery.** Thumbnails, search, filters by type and project, and a top bar on every artifact with rename, move and delete.
 - **One CLI** for people and agents: `agent-artifacts new | build | list | open | rename | move | delete | start`.

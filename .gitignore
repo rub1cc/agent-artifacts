@@ -10,6 +10,7 @@
 !/_skill/
 !/_types/
 !/_vendor/
+!/docs/
 !/examples/
 
 # Local state inside the system folders
