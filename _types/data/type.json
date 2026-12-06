@@ -1,0 +1,10 @@
+{
+  "label": "Data",
+  "summary": "Dashboards, KPI pages, metrics and data reports: stat tiles, charts and tables, every number with its source.",
+  "order": 4,
+  "build": false,
+  "fill": ["index.html (layout)", "the <script id=\"data\"> JSON"],
+  "tint": "#f4d6d8",
+  "ink": "#a3263a",
+  "icon": "<path d=\"M4 20h16\"/><rect x=\"5.5\" y=\"11\" width=\"3.5\" height=\"9\" rx=\"1\"/><rect x=\"10.25\" y=\"5\" width=\"3.5\" height=\"15\" rx=\"1\"/><rect x=\"15\" y=\"8.5\" width=\"3.5\" height=\"11.5\" rx=\"1\"/>"
+}

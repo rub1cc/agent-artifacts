@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ADR-012: Offline sync with CRDTs</title>
+<meta name="description" content="Example doc: an architecture decision record with options, a sequence diagram, code and risks.">
+<link rel="stylesheet" href="../../_types/_base/base.css">
+<link rel="stylesheet" href="../../_types/_lib/reader.css">
+
+</head>
+<body class="reader doc" data-title="ADR-012: Offline sync with CRDTs">
+<div class="shell">
+
+<main class="content">
+<article class="page" id="doc" data-title="ADR-012: Offline sync with CRDTs"><div class="tools no-print"><div class="split"><button type="button" class="split-main" data-tool="copy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8"/></svg><span>Copy page</span></button><button type="button" class="split-toggle" aria-haspopup="menu" aria-expanded="false" aria-label="More page actions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div><div class="tools-menu" role="menu" aria-label="Page actions" hidden><button type="button" role="menuitem" data-tool="copy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8"/></svg><span><b>Copy page</b><small>Copy page as Markdown for LLMs</small></span></button><button type="button" role="menuitem" data-tool="markdown"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6 15V9l2.5 3L11 9v6M16.5 9v6M14.5 13l2 2 2-2"/></svg><span><b>View as Markdown</b><small>Open this page as plain text</small></span></button><button type="button" role="menuitem" data-tool="pdf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 20h14"/></svg><span><b>Download PDF</b><small>Save this page as a PDF file</small></span></button></div></div>
+<h1>ADR-012: Offline sync with CRDTs</h1>
+<div class="meta"><span><b>Status</b><span class="chip accepted">accepted</span></span><span><b>Owner</b>Sync team</span><span><b>Audience</b>Mobile, web and backend engineers</span><span><b>Updated</b>2026-12-06</span></div>
+<p>Fieldnote will sync notes with a CRDT (Yjs) on every client and a thin relay on the server, replacing last-write-wins. Edits made offline on two devices will merge instead of one silently overwriting the other.</p>
+<blockquote><p><strong>Sample content.</strong> Fieldnote is a made-up product; this page shows what the doc type looks like.</p></blockquote>
+<h2 id="context">Context</h2>
+<p>Today each note is one row; the client sends the whole body on save and the server keeps the newest write. That was fine for one device per person. Now 41% of weekly users edit on two or more devices, and support tickets about "lost edits" have tripled since March.</p>
+<h3 id="what-goes-wrong">What goes wrong</h3>
+<ul><li>Two devices edit the same note while one is offline.</li><li>The later save wins, even if it was made from an older copy.</li><li>The earlier edit is gone, with no conflict shown to the user.</li></ul>
+<h3 id="constraints">Constraints</h3>
+<ul><li>Works fully offline, including create and delete.</li><li>No change visible to users other than edits no longer disappearing.</li><li>Server cost may not grow more than 15%.</li></ul>
+<h2 id="options">Options</h2>
+<div class="table"><table><thead><tr><th>Option</th><th>Merges offline edits</th><th>Effort</th><th class="num">Server cost</th><th>Verdict</th></tr></thead><tbody><tr><td>Last-write-wins (today)</td><td>No</td><td>None</td><td class="num">+0%</td><td><span class="chip conflict">conflict</span></td></tr><tr><td>Conflict copies</td><td>Partly: the user merges by hand</td><td>Low</td><td class="num">+2%</td><td><span class="chip deferred">deferred</span></td></tr><tr><td>Operational transform</td><td>Only while connected</td><td>High</td><td class="num">+40%</td><td><span class="chip blocked">blocked</span></td></tr><tr><td>CRDT (Yjs) + relay</td><td>Yes</td><td>Medium</td><td class="num">+9%</td><td><span class="chip accepted">accepted</span></td></tr></tbody></table></div>
+<p>Operational transform needs a central server to order operations, so it doesn't help offline. Conflict copies are honest but push the merge onto the user.</p>
+<h2 id="decision">Decision</h2>
+<p>Adopt <strong>Yjs</strong> documents per note. Clients keep the document and its update log in local storage; the server stores compacted snapshots and relays updates between a user's devices.</p>
+<div class="diagram"><pre class="mermaid">sequenceDiagram
+  participant Phone
+  participant Relay
+  participant Laptop
+  Phone-&gt;&gt;Phone: edit offline, queue update B
+  Laptop-&gt;&gt;Relay: update A
+  Phone-&gt;&gt;Relay: reconnect, send queued update B
+  Relay--&gt;&gt;Phone: update A
+  Relay--&gt;&gt;Laptop: update B
+  Note over Phone,Laptop: both apply A and B and end up the same</pre></div>
+<p>Applying an update is the same on every platform:</p>
+<pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">import</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> *</span><span style="color:#D73A49;--shiki-dark:#F97583"> as</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> Y </span><span style="color:#D73A49;--shiki-dark:#F97583">from</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> 'yjs'</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">export</span><span style="color:#D73A49;--shiki-dark:#F97583"> function</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> applyRemote</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#E36209;--shiki-dark:#FFAB70">doc</span><span style="color:#D73A49;--shiki-dark:#F97583">:</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> Y</span><span style="color:#24292E;--shiki-dark:#E1E4E8">.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">Doc</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#E36209;--shiki-dark:#FFAB70">update</span><span style="color:#D73A49;--shiki-dark:#F97583">:</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> Uint8Array</span><span style="color:#24292E;--shiki-dark:#E1E4E8">) {</span></span>
+<span class="line"><span style="color:#005CC5;--shiki-dark:#79B8FF">  Y</span><span style="color:#24292E;--shiki-dark:#E1E4E8">.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">applyUpdate</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(doc, update, </span><span style="color:#032F62;--shiki-dark:#9ECBFF">'remote'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">) </span><span style="color:#6A737D;--shiki-dark:#6A737D">// order doesn't matter: merges converge</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">}</span></span></code></pre>
+<h2 id="consequences">Consequences</h2>
+<ul><li>Edits from every device survive, merged character by character.</li><li>Notes take about 1.6× the disk space until compaction, which runs nightly.</li><li>Search indexing moves from "on save" to "on snapshot".</li><li>Old clients keep working through a compatibility endpoint for two releases.</li></ul>
+<h2 id="risks">Risks</h2>
+<div class="table"><table><thead><tr><th>ID</th><th>Risk</th><th>Mitigation</th><th>Status</th></tr></thead><tbody><tr><td>R-1</td><td>Large notes (over 5 MB) load slowly</td><td>Lazy-load history; snapshot on open</td><td><span class="chip open">open</span></td></tr><tr><td>R-2</td><td>Migration corrupts a note</td><td>Dry run on a copy; keep the old row 30 days</td><td><span class="chip resolved">resolved</span></td></tr><tr><td>R-3</td><td>Relay outage blocks sync</td><td>Clients keep queueing; nothing is lost</td><td><span class="chip accepted">accepted</span></td></tr></tbody></table></div>
+<h2 id="rollout">Rollout</h2>
+<ol><li>Ship the Yjs client behind a flag to internal users.</li><li>Migrate 5% of accounts; watch "lost edit" tickets and sync errors.</li><li>Migrate everyone; remove last-write-wins after two releases.</li></ol>
+<hr>
+<p>Sample document made with the doc type. Edit <code>content.md</code>, then run <code>agent-artifacts build examples/doc</code>.</p>
+</article>
+</main>
+<aside class="rail no-print" aria-label="On this page" data-empty="true">
+<p class="rail-title">On this page</p><nav></nav>
+</aside>
+</div>
+<script type="application/json" id="page-md">{"doc": "# ADR-012: Offline sync with CRDTs\n\n| Field | Value |\n|---|---|\n| Status | {accepted} |\n| Owner | Sync team |\n| Audience | Mobile, web and backend engineers |\n| Updated | 2026-12-06 |\n\nFieldnote will sync notes with a CRDT (Yjs) on every client and a thin relay on the server, replacing last-write-wins. Edits made offline on two devices will merge instead of one silently overwriting the other.\n\n> **Sample content.** Fieldnote is a made-up product; this page shows what the doc type looks like.\n\n## Context\n\nToday each note is one row; the client sends the whole body on save and the server keeps the newest write. That was fine for one device per person. Now 41% of weekly users edit on two or more devices, and support tickets about \"lost edits\" have tripled since March.\n\n### What goes wrong\n\n- Two devices edit the same note while one is offline.\n- The later save wins, even if it was made from an older copy.\n- The earlier edit is gone, with no conflict shown to the user.\n\n### Constraints\n\n- Works fully offline, including create and delete.\n- No change visible to users other than edits no longer disappearing.\n- Server cost may not grow more than 15%.\n\n## Options\n\n| Option | Merges offline edits | Effort | Server cost | Verdict |\n|---|---|---|---:|---|\n| Last-write-wins (today) | No | None | +0% | {conflict} |\n| Conflict copies | Partly: the user merges by hand | Low | +2% | {deferred} |\n| Operational transform | Only while connected | High | +40% | {blocked} |\n| CRDT (Yjs) + relay | Yes | Medium | +9% | {accepted} |\n\nOperational transform needs a central server to order operations, so it doesn't help offline. Conflict copies are honest but push the merge onto the user.\n\n## Decision\n\nAdopt **Yjs** documents per note. Clients keep the document and its update log in local storage; the server stores compacted snapshots and relays updates between a user's devices.\n\n```mermaid\nsequenceDiagram\n  participant Phone\n  participant Relay\n  participant Laptop\n  Phone->>Phone: edit offline, queue update B\n  Laptop->>Relay: update A\n  Phone->>Relay: reconnect, send queued update B\n  Relay-->>Phone: update A\n  Relay-->>Laptop: update B\n  Note over Phone,Laptop: both apply A and B and end up the same\n```\n\nApplying an update is the same on every platform:\n\n```ts\nimport * as Y from 'yjs'\n\nexport function applyRemote(doc: Y.Doc, update: Uint8Array) {\n  Y.applyUpdate(doc, update, 'remote') // order doesn't matter: merges converge\n}\n```\n\n## Consequences\n\n- Edits from every device survive, merged character by character.\n- Notes take about 1.6× the disk space until compaction, which runs nightly.\n- Search indexing moves from \"on save\" to \"on snapshot\".\n- Old clients keep working through a compatibility endpoint for two releases.\n\n## Risks\n\n| ID | Risk | Mitigation | Status |\n|---|---|---|---|\n| R-1 | Large notes (over 5 MB) load slowly | Lazy-load history; snapshot on open | {open} |\n| R-2 | Migration corrupts a note | Dry run on a copy; keep the old row 30 days | {resolved} |\n| R-3 | Relay outage blocks sync | Clients keep queueing; nothing is lost | {accepted} |\n\n## Rollout\n\n1. Ship the Yjs client behind a flag to internal users.\n2. Migrate 5% of accounts; watch \"lost edit\" tickets and sync errors.\n3. Migrate everyone; remove last-write-wins after two releases.\n\n---\n\nSample document made with the doc type. Edit `content.md`, then run `agent-artifacts build examples/doc`.\n"}</script>
+<script src="../../_vendor/mermaid/11.17.2/mermaid.min.js"></script><script src="../../_types/_base/mermaid-theme.js"></script>
+<script src="../../_types/_lib/reader.js"></script>
+</body>
+</html>

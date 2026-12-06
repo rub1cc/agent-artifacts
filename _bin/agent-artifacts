@@ -1,0 +1,4 @@
+#!/bin/sh
+# agent-artifacts CLI. Resolves its own location so a symlink in ~/.local/bin works.
+here="$(dirname "$(realpath "$0")")"
+exec python3 -I "$here/../_types/art.py" "$@"

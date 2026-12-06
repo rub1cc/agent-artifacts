@@ -1,0 +1,10 @@
+{
+  "label": "Design",
+  "summary": "A canvas of artboards: UI screens, landing pages, wireframes, posters, social posts. Pan, zoom, one board per frame.",
+  "order": 5,
+  "build": false,
+  "fill": ["index.html (the .board elements and their styles)"],
+  "tint": "#e3dcf7",
+  "ink": "#5b3cc4",
+  "icon": "<path d=\"M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.9 1.2-1.8-.5-1-.1-2.2 1.1-2.2H17a4 4 0 0 0 4-4c0-5.5-4-10-9-10z\"/><circle cx=\"7.5\" cy=\"11\" r=\"1.2\"/><circle cx=\"10.5\" cy=\"7\" r=\"1.2\"/><circle cx=\"15\" cy=\"7.5\" r=\"1.2\"/>"
+}

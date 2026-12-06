@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fieldnote growth dashboard</title>
+<meta name="description" content="Example dashboard: KPI tiles, trend lines, stacked and horizontal bars, a range switch and a table.">
+<link rel="stylesheet" href="../../_types/_base/base.css">
+<link rel="stylesheet" href="../../_types/data/data.css">
+</head>
+<body class="data">
+<main class="dash">
+  <header class="dash-head">
+    <div>
+      <h1>Fieldnote growth</h1>
+      <p>Writers, revenue and retention for the notes app, month by month.</p>
+      <div class="dash-meta" style="margin-top:10px">
+        <span class="sample">Sample data</span>
+        <span>As of 2026-11-30</span>
+        <span>Source: sample product analytics and billing</span>
+      </div>
+    </div>
+    <div class="dash-controls">
+      <div class="seg" role="group" aria-label="Range">
+        <button type="button" data-range="6" aria-pressed="false">6 months</button>
+        <button type="button" data-range="12" aria-pressed="true">12 months</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="stats" aria-label="Key figures for November">
+    <div class="stat">
+      <div class="label">Weekly writers</div>
+      <div class="value">48.2k</div>
+      <div class="delta up">▲ 4.1% vs Oct</div>
+      <div class="chart" data-kind="spark" data-from="view.writersTotal"></div>
+    </div>
+    <div class="stat">
+      <div class="label">Monthly revenue</div>
+      <div class="value">$212k</div>
+      <div class="delta up">▲ 3.4% vs Oct</div>
+      <div class="chart" data-kind="spark" data-from="view.revenueTotal"></div>
+    </div>
+    <div class="stat">
+      <div class="label">Monthly churn</div>
+      <div class="value">2.1%</div>
+      <div class="delta up">▼ 0.2 pts vs Oct</div>
+      <div class="chart" data-kind="spark" data-from="view.churn"></div>
+    </div>
+    <div class="stat">
+      <div class="label">Lost-edit tickets</div>
+      <div class="value">31</div>
+      <div class="delta up">▼ 43% vs Oct</div>
+      <div class="chart" data-kind="spark" data-from="view.tickets"></div>
+    </div>
+  </section>
+
+  <section class="panels">
+    <article class="panel two-thirds">
+      <h2>Mobile passed web in September</h2>
+      <p class="sub">Weekly writers by platform, average per month</p>
+      <div class="chart" data-kind="line" data-from="view.writers" data-format="compact"></div>
+      <p class="source">Source: sample product analytics</p>
+    </article>
+    <article class="panel third">
+      <h2>Teams is the fastest-growing plan</h2>
+      <p class="sub">Revenue by plan, November, USD</p>
+      <div class="chart" data-kind="hbar" data-from="plans" data-format="currency:USD" style="height:220px"></div>
+      <p class="source">Source: sample billing</p>
+    </article>
+    <article class="panel">
+      <h2>Revenue grew every month</h2>
+      <p class="sub">Monthly revenue by plan, USD</p>
+      <div class="chart" data-kind="stacked" data-from="view.revenue" data-format="currency:USD"></div>
+      <p class="source">Source: sample billing</p>
+    </article>
+    <article class="panel">
+      <h2>Lost edits nearly stopped after CRDT sync</h2>
+      <p class="sub">Support tickets tagged "lost edit" per month</p>
+      <div class="chart" data-kind="bar" data-from="view.ticketsChart"></div>
+      <p class="source">Source: sample support desk</p>
+    </article>
+    <article class="panel full">
+      <h2>Largest team accounts</h2>
+      <p class="sub">By monthly revenue, November</p>
+      <div class="table"><table>
+        <thead><tr><th>Account</th><th>Plan</th><th class="num">Seats</th><th class="num">MRR</th><th class="num">Writers / week</th><th>Health</th></tr></thead>
+        <tbody>
+          <tr><td>Harbor Labs</td><td>Teams</td><td class="num">420</td><td class="num">$4,200</td><td class="num">391</td><td><span class="chip ok">healthy</span></td></tr>
+          <tr><td>Oakline School District</td><td>Education</td><td class="num">1,850</td><td class="num">$3,700</td><td class="num">1,204</td><td><span class="chip ok">healthy</span></td></tr>
+          <tr><td>Northpass Studio</td><td>Teams</td><td class="num">160</td><td class="num">$1,600</td><td class="num">58</td><td><span class="chip warn">at risk</span></td></tr>
+          <tr><td>Kestrel Legal</td><td>Teams</td><td class="num">95</td><td class="num">$950</td><td class="num">90</td><td><span class="chip ok">healthy</span></td></tr>
+        </tbody>
+      </table></div>
+      <p class="source">Source: sample billing and product analytics. Company names are invented.</p>
+    </article>
+  </section>
+</main>
+
+<script type="application/json" id="data">
+{
+  "months": ["Dec", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov"],
+  "web":    [21500, 22100, 22600, 23000, 23300, 23400, 23600, 23700, 23800, 23900, 23950, 24000],
+  "mobile": [12100, 13000, 13900, 14800, 15900, 17000, 18200, 19500, 21000, 22300, 23100, 24200],
+  "personal": [92000, 94000, 95500, 97000, 98000, 99500, 101000, 102000, 103500, 104500, 105500, 106000],
+  "teams":    [41000, 44000, 47000, 50500, 54000, 57500, 61000, 64000, 67500, 71000, 74000, 77000],
+  "education":[18000, 19000, 20000, 21000, 22000, 23000, 24000, 25000, 26000, 27000, 28000, 29000],
+  "churn":   [3.1, 3.0, 2.9, 2.9, 2.8, 2.7, 2.7, 2.5, 2.4, 2.3, 2.3, 2.1],
+  "tickets": [380, 395, 401, 420, 410, 405, 412, 398, 201, 54, 55, 31],
+  "plans": { "labels": ["Personal", "Teams", "Education"], "series": [{ "name": "Revenue", "values": [106000, 77000, 29000] }] }
+}
+</script>
+<script src="../../_types/data/data.js"></script>
+<script>
+  // Range switch: derive the chart series from the monthly arrays, then redraw.
+  const raw = JSON.parse(document.getElementById('data').textContent)
+  function view(n) {
+    const cut = a => a.slice(-n)
+    const labels = cut(raw.months)
+    const sum = (a, b) => a.map((v, i) => v + b[i])
+    window.DATA = {
+      plans: raw.plans,
+      view: {
+        writers: { labels, series: [{ name: 'Web', values: cut(raw.web) }, { name: 'Mobile', values: cut(raw.mobile) }] },
+        writersTotal: { labels, series: [{ name: 'Writers', values: cut(sum(raw.web, raw.mobile)) }] },
+        revenue: { labels, series: [{ name: 'Personal', values: cut(raw.personal) }, { name: 'Teams', values: cut(raw.teams) }, { name: 'Education', values: cut(raw.education) }] },
+        revenueTotal: { labels, series: [{ name: 'Revenue', values: cut(sum(sum(raw.personal, raw.teams), raw.education)) }] },
+        churn: { labels, series: [{ name: 'Churn', values: cut(raw.churn) }] },
+        tickets: { labels, series: [{ name: 'Tickets', values: cut(raw.tickets) }] },
+        ticketsChart: { labels, series: [{ name: 'Lost-edit tickets', values: cut(raw.tickets) }] },
+      },
+    }
+    document.querySelectorAll('[data-range]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.range == n)))
+    Data.render()
+  }
+  document.querySelectorAll('[data-range]').forEach(b => b.addEventListener('click', () => view(Number(b.dataset.range))))
+  view(12)
+</script>
+</body>
+</html>

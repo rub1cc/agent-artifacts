@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}</title>
+<meta name="description" content="{{DESCRIPTION}}">
+<link rel="stylesheet" href="{{ROOT}}_types/_base/base.css">
+<style>
+  .app { max-width: 960px; margin: 0 auto; padding: 40px 24px 80px; }
+  .app-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 28px; }
+  .app-head h1 { font-size: 30px; }
+  .app-head p { margin: 6px 0 0; color: var(--fg-2); }
+  .field { display: grid; gap: 6px; margin-bottom: 16px; font-size: 14px; font-weight: 500; }
+  .panel { border: 1px solid var(--line); border-radius: 12px; padding: 20px; background: var(--bg); }
+</style>
+</head>
+<body>
+<main class="app">
+  <header class="app-head">
+    <div>
+      <h1>{{TITLE}}</h1>
+      <p>{{DESCRIPTION}}</p>
+    </div>
+  </header>
+
+  <section class="panel">
+    <label class="field">Input <input id="input" placeholder="Type something"></label>
+    <p class="muted" id="output">Output appears here.</p>
+  </section>
+</main>
+<script>
+  // Namespace stored state by artifact so apps don't overwrite each other.
+  const KEY = 'artifact:{{TITLE_RAW}}'
+  const state = JSON.parse(localStorage.getItem(KEY) || '{}')
+  const save = () => localStorage.setItem(KEY, JSON.stringify(state))
+
+  const input = document.getElementById('input'), output = document.getElementById('output')
+  input.value = state.text || ''
+  const render = () => { output.textContent = input.value ? `You typed: ${input.value}` : 'Output appears here.' }
+  input.addEventListener('input', () => { state.text = input.value; save(); render() })
+  render()
+</script>
+</body>
+</html>

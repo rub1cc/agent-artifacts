@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fieldnote system diagrams</title>
+<meta name="description" content="Example diagrams: architecture, sync sequence, note lifecycle and data model.">
+<link rel="stylesheet" href="../../_types/_base/base.css">
+<link rel="stylesheet" href="../../_types/design/canvas.css">
+<style>
+  .board .caption { margin: 18px 0 0; max-width: 620px; font-size: 14px; }
+  .board h2 { font-size: 18px; margin-bottom: 22px; }
+  .zones text { font: 13px var(--font); fill: var(--fg-2); }
+  .zones .title { font-weight: 600; fill: var(--fg); font-size: 14px; }
+  .zones .zone { fill: var(--soft); stroke: var(--line-2); }
+  .zones .node { fill: var(--bg); stroke: var(--line-2); }
+  .zones .main { stroke: var(--c1); stroke-width: 1.5; }
+  .zones .edge { stroke: var(--muted); fill: none; stroke-width: 1.2; }
+  .zones .dash { stroke-dasharray: 4 4; }
+</style>
+</head>
+<body class="canvas" data-mermaid="natural">
+<header class="canvas-head no-print">
+  <h1>Fieldnote system diagrams <span class="sample" style="margin-left:6px">Sample</span></h1>
+  <p>How the made-up Fieldnote app is built. Drag to pan, Cmd + scroll to zoom, click a label to focus.</p>
+</header>
+<div class="viewport">
+  <div class="world rows">
+    <div class="group">
+
+      <figure class="board auto" data-name="Architecture">
+        <h2>Clients own the data; the server forwards and stores</h2>
+<pre class="mermaid">
+flowchart LR
+  subgraph Devices
+    ios[iOS app]
+    android[Android app]
+    web[Web app]
+  end
+  subgraph Cloud
+    relay[Relay]
+    api[REST API]
+    store[(Snapshot store)]
+    search[Search indexer]
+  end
+  ios <-->|updates| relay
+  android <-->|updates| relay
+  web <-->|updates| relay
+  web -->|exports, sharing| api
+  relay -->|append log| store
+  store -->|nightly snapshot| search
+</pre>
+        <p class="caption">Notice that no arrow goes from the relay back into storage logic: merging happens on the devices, so the server stays simple.</p>
+      </figure>
+
+      <figure class="board auto" data-name="Sync sequence">
+        <h2>Offline edits from two devices both survive</h2>
+<pre class="mermaid">
+sequenceDiagram
+  participant Phone
+  participant Relay
+  participant Laptop
+  Phone->>Phone: edit offline, queue update B
+  Laptop->>Relay: update A
+  Relay-->>Phone: (offline, held for later)
+  Phone->>Relay: reconnect, send update B
+  Relay-->>Phone: update A
+  Relay-->>Laptop: update B
+  Note over Phone,Laptop: both apply A and B and converge
+</pre>
+        <p class="caption">The order updates arrive in doesn't matter; each device ends with the same note.</p>
+      </figure>
+
+    </div>
+    <div class="group">
+
+      <figure class="board auto" data-name="Note lifecycle">
+        <h2>A note is never hard-deleted straight away</h2>
+<pre class="mermaid">
+stateDiagram-v2
+  [*] --> Draft
+  Draft --> Synced: first upload
+  Synced --> Editing: change on a device
+  Editing --> Synced: update relayed
+  Synced --> Trashed: delete
+  Trashed --> Synced: restore within 30 days
+  Trashed --> [*]: purge after 30 days
+</pre>
+        <p class="caption">Deleting moves a note to Trashed on every device; the purge happens 30 days later.</p>
+      </figure>
+
+      <figure class="board auto" data-name="Data model">
+        <h2>Notes, their update log, and who can see them</h2>
+<pre class="mermaid">
+erDiagram
+  USER ||--o{ DEVICE : signs_in_on
+  USER ||--o{ NOTE : owns
+  NOTE ||--o{ UPDATE : has
+  NOTE ||--o| SNAPSHOT : compacts_to
+  NOTE ||--o{ SHARE : shared_by
+  USER ||--o{ SHARE : receives
+  NOTE {
+    string id
+    string title
+    datetime updated_at
+  }
+  UPDATE {
+    string note_id
+    bytes payload
+    datetime received_at
+  }
+</pre>
+        <p class="caption">Updates are append-only; a snapshot replaces the updates before it.</p>
+      </figure>
+
+      <figure class="board auto" data-name="Regions (hand-drawn SVG)">
+        <h2>Each region runs its own relays; storage is replicated</h2>
+        <svg class="zones" width="640" height="300" viewBox="0 0 640 300" role="img" aria-label="Two regions, each with two relays, sharing replicated storage">
+          <rect class="zone" x="10" y="10" width="290" height="190" rx="12"/>
+          <text class="title" x="28" y="38">EU region</text>
+          <rect class="node main" x="30" y="60" width="110" height="44" rx="8"/><text x="85" y="87" text-anchor="middle">Relay 1</text>
+          <rect class="node main" x="170" y="60" width="110" height="44" rx="8"/><text x="225" y="87" text-anchor="middle">Relay 2</text>
+          <rect class="node" x="90" y="134" width="130" height="44" rx="8"/><text x="155" y="161" text-anchor="middle">Store (primary)</text>
+          <rect class="zone" x="340" y="10" width="290" height="190" rx="12"/>
+          <text class="title" x="358" y="38">US region</text>
+          <rect class="node main" x="360" y="60" width="110" height="44" rx="8"/><text x="415" y="87" text-anchor="middle">Relay 1</text>
+          <rect class="node main" x="500" y="60" width="110" height="44" rx="8"/><text x="555" y="87" text-anchor="middle">Relay 2</text>
+          <rect class="node" x="420" y="134" width="130" height="44" rx="8"/><text x="485" y="161" text-anchor="middle">Store (replica)</text>
+          <path class="edge" d="M85 104 L140 134 M225 104 L170 134 M415 104 L470 134 M555 104 L500 134"/>
+          <path class="edge dash" d="M220 156 L420 156"/>
+          <text x="320" y="148" text-anchor="middle">replicated</text>
+          <text x="320" y="250" text-anchor="middle">Devices connect to the nearest region; a user's notes live in their home region.</text>
+        </svg>
+        <p class="caption">Drawn by hand as inline SVG, using the theme tokens so it reads in light and dark.</p>
+      </figure>
+
+    </div>
+  </div>
+</div>
+<script src="../../_vendor/mermaid/11.17.2/mermaid.min.js"></script>
+<script src="../../_types/_base/mermaid-theme.js"></script>
+<script src="../../_types/design/canvas.js"></script>
+<script>artMermaid.run().then(() => Canvas.refresh())</script>
+</body>
+</html>

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fieldnote Q3 review</title>
+<meta name="description" content="Example deck: quarterly update with numbers, a chart, a diagram and next steps.">
+<link rel="stylesheet" href="../../_types/_base/base.css">
+<link rel="stylesheet" href="../../_types/slides/slides.css">
+<style>
+  .bars { display: flex; align-items: flex-end; gap: 28px; height: 420px; padding-top: 20px; }
+  .bars div { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 12px; height: 100%; }
+  .bars i { display: block; width: 100%; border-radius: 10px 10px 4px 4px; background: var(--line-2); }
+  .bars div:last-child i { background: var(--c1); }
+  .bars b { font-size: 26px; font-variant-numeric: tabular-nums; }
+  .bars span { font-size: 20px; color: var(--muted); }
+  .quote { font-size: 44px; line-height: 1.3; letter-spacing: -.02em; max-width: 1200px; }
+  .who { font-size: 22px; color: var(--muted); }
+  .next li b { font-weight: 600; }
+</style>
+</head>
+<body class="deck">
+<main class="slides">
+
+<section class="slide title">
+  <p class="kicker">Q3 2026 · <span class="sample">Sample data</span></p>
+  <h1>Fieldnote Q3 review</h1>
+  <p class="lead">Growth held, lost edits nearly stopped, and the team is ready to ship shared notes.</p>
+</section>
+
+<section class="slide">
+  <p class="kicker">Headline numbers</p>
+  <h2>Weekly writers grew 18% while churn fell</h2>
+  <div class="stat-row" style="margin-top:auto;margin-bottom:auto">
+    <div><div class="value">48.2k</div><div class="label">weekly writers, ▲ 18% vs Q2</div></div>
+    <div><div class="value">2.1%</div><div class="label">monthly churn, ▼ 0.6 pts</div></div>
+    <div><div class="value">$212k</div><div class="label">monthly revenue, ▲ 11%</div></div>
+  </div>
+  <div class="foot"><span>Source: sample figures</span><span>2</span></div>
+</section>
+
+<section class="slide">
+  <p class="kicker">Reliability</p>
+  <h2>“Lost edit” tickets dropped 87% after CRDT sync</h2>
+  <div class="cols wide-left">
+    <div class="bars" aria-label="Lost edit tickets per month">
+      <div><b>412</b><i style="height:100%"></i><span>Jun</span></div>
+      <div><b>398</b><i style="height:96%"></i><span>Jul</span></div>
+      <div><b>201</b><i style="height:49%"></i><span>Aug</span></div>
+      <div><b>54</b><i style="height:13%"></i><span>Sep</span></div>
+    </div>
+    <ul>
+      <li>Sync rolled out to 5% in July, everyone in August</li>
+      <li>Remaining tickets are notes over 5 MB</li>
+      <li>Support time freed: about 30 hours a week</li>
+    </ul>
+  </div>
+  <div class="foot"><span>Source: sample support data</span><span>3</span></div>
+</section>
+
+<section class="slide center">
+  <p class="kicker">Retention</p>
+  <div class="big">71%</div>
+  <p class="lead">of people who write on two devices are still active after 90 days, against 44% on one device.</p>
+</section>
+
+<section class="slide">
+  <p class="kicker">How sync works now</p>
+  <h2>Every device keeps its own copy; the relay only forwards changes</h2>
+  <div class="diagram fill">
+<pre class="mermaid">
+flowchart LR
+  phone[Phone] <--> relay[Relay]
+  laptop[Laptop] <--> relay
+  tablet[Tablet] <--> relay
+  relay --> store[(Snapshots)]
+</pre>
+  </div>
+</section>
+
+<section class="slide section">
+  <p class="kicker">Part 2</p>
+  <h2>What's next</h2>
+</section>
+
+<section class="slide">
+  <p class="kicker">Q4 plan</p>
+  <h2>Three bets for Q4</h2>
+  <div class="table"><table>
+    <thead><tr><th>Bet</th><th>Why</th><th>Measure</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td>Shared notes</td><td>Top request from teams</td><td>10% of teams share weekly</td><td><span class="chip proposed">proposed</span></td></tr>
+      <tr><td>PDF export</td><td>Needed for school use</td><td>2k exports a week</td><td><span class="chip open">open</span></td></tr>
+      <tr><td>Faster big notes</td><td>Last source of sync tickets</td><td>Open in under 1s at 5 MB</td><td><span class="chip accepted">accepted</span></td></tr>
+    </tbody>
+  </table></div>
+  <div class="foot"><span>Owners in the handbook</span><span>7</span></div>
+</section>
+
+<section class="slide">
+  <p class="kicker">From a customer</p>
+  <p class="quote">“I wrote half my thesis on the train with no signal. It was all there when I got home — on both laptops.”</p>
+  <p class="who">Graduate student, sample quote</p>
+</section>
+
+<section class="slide center">
+  <h2>Questions?</h2>
+  <p class="lead">Press O for the overview, F for full screen.</p>
+</section>
+
+</main>
+<script src="../../_vendor/mermaid/11.17.2/mermaid.min.js"></script>
+<script src="../../_types/_base/mermaid-theme.js"></script>
+<script src="../../_types/slides/slides.js"></script>
+</body>
+</html>

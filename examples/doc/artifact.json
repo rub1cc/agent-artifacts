@@ -1,0 +1,11 @@
+{
+  "type": "doc",
+  "title": "ADR-012: Offline sync with CRDTs",
+  "description": "Example doc: an architecture decision record with options, a sequence diagram, code and risks.",
+  "project": "examples",
+  "created": "2026-12-06",
+  "updated": "2026-12-06",
+  "sample": true,
+  "source": "content.md",
+  "format": "screen"
+}

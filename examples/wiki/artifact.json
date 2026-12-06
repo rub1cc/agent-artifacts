@@ -1,0 +1,41 @@
+{
+  "type": "wiki",
+  "title": "Fieldnote engineering handbook",
+  "description": "Example wiki: overview, architecture, API, open items and releases.",
+  "project": "examples",
+  "created": "2026-12-06",
+  "updated": "2026-12-06",
+  "sample": true,
+  "pages": [
+    {
+      "id": "overview",
+      "title": "Overview",
+      "hint": "Start",
+      "source": "source/overview.md"
+    },
+    {
+      "id": "arch",
+      "title": "Architecture",
+      "hint": "Design",
+      "source": "source/architecture.md"
+    },
+    {
+      "id": "api",
+      "title": "API",
+      "hint": "Ref",
+      "source": "source/api.md"
+    },
+    {
+      "id": "open",
+      "title": "Open items",
+      "hint": "Track",
+      "source": "source/open-items.md"
+    },
+    {
+      "id": "releases",
+      "title": "Releases",
+      "hint": "Log",
+      "source": "source/releases.md"
+    }
+  ]
+}

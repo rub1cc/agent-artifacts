@@ -1,0 +1,10 @@
+{
+  "label": "Slides",
+  "summary": "A 16:9 presentation deck: arrow keys, overview grid, full screen, one slide per PDF page.",
+  "order": 3,
+  "build": false,
+  "fill": ["index.html (the <section class=\"slide\"> elements)"],
+  "tint": "#f6dccd",
+  "ink": "#a1431b",
+  "icon": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"12\" rx=\"1.5\"/><path d=\"M12 16v3M8.5 21l3.5-2 3.5 2\"/>"
+}

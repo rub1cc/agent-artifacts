@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}</title>
+<meta name="description" content="{{DESCRIPTION}}">
+<link rel="stylesheet" href="{{ROOT}}_types/_base/base.css">
+<link rel="stylesheet" href="{{ROOT}}_types/data/data.css">
+<style>
+  /* Dashboard-specific styles only. */
+</style>
+</head>
+<body class="data">
+<main class="dash">
+  <header class="dash-head">
+    <div>
+      <h1>{{TITLE}}</h1>
+      <p>{{DESCRIPTION}}</p>
+      <div class="dash-meta" style="margin-top:10px">
+        <span class="sample">Sample data</span>
+        <span>As of {{DATE}}</span>
+      </div>
+    </div>
+  </header>
+
+  <section class="stats" aria-label="Key figures">
+    <div class="stat">
+      <div class="label">Revenue, Nov</div>
+      <div class="value">$121k</div>
+      <div class="delta up">▲ 6.1% vs Oct</div>
+      <div class="chart" data-kind="spark" data-from="revenue"></div>
+    </div>
+    <div class="stat">
+      <div class="label">Active customers</div>
+      <div class="value">1,284</div>
+      <div class="delta up">▲ 42 vs Oct</div>
+    </div>
+    <div class="stat">
+      <div class="label">Churn</div>
+      <div class="value">2.1%</div>
+      <div class="delta down">▲ 0.3 pts vs Oct</div>
+    </div>
+  </section>
+
+  <section class="panels">
+    <article class="panel two-thirds">
+      <h2>Revenue grew six months in a row</h2>
+      <p class="sub">Monthly revenue, USD</p>
+      <div class="chart" data-kind="area" data-from="revenue" data-format="currency:USD"></div>
+      <p class="source">Source: sample figures</p>
+    </article>
+    <article class="panel third">
+      <h2>Most revenue comes from Pro</h2>
+      <p class="sub">Revenue by plan, Nov</p>
+      <div class="chart" data-kind="hbar" data-from="plans" data-format="currency:USD" style="height:200px"></div>
+      <p class="source">Source: sample figures</p>
+    </article>
+    <article class="panel full">
+      <h2>Largest accounts</h2>
+      <div class="table"><table>
+        <thead><tr><th>Account</th><th>Plan</th><th class="num">MRR</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>Acme</td><td>Enterprise</td><td class="num">$8,400</td><td><span class="chip ok">ok</span></td></tr>
+          <tr><td>Globex</td><td>Pro</td><td class="num">$3,150</td><td><span class="chip warn">warn</span></td></tr>
+        </tbody>
+      </table></div>
+      <p class="source">Source: sample figures</p>
+    </article>
+  </section>
+</main>
+
+<script type="application/json" id="data">
+{
+  "revenue": { "labels": ["Jun", "Jul", "Aug", "Sep", "Oct", "Nov"], "series": [{ "name": "Revenue", "values": [88000, 93000, 99000, 108000, 114000, 121000] }] },
+  "plans": { "labels": ["Enterprise", "Pro", "Starter"], "series": [{ "name": "Revenue", "values": [41000, 62000, 18000] }] }
+}
+</script>
+<script src="{{ROOT}}_types/data/data.js"></script>
+</body>
+</html>

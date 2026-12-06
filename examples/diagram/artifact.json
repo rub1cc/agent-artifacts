@@ -1,0 +1,9 @@
+{
+  "type": "diagram",
+  "title": "Fieldnote system diagrams",
+  "description": "Example diagrams: architecture, sync sequence, note lifecycle and data model.",
+  "project": "examples",
+  "created": "2026-12-06",
+  "updated": "2026-12-06",
+  "sample": true
+}

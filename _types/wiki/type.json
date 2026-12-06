@@ -1,0 +1,10 @@
+{
+  "label": "Wiki",
+  "summary": "Several connected pages with a sidebar: design docs, specs, project handbooks, knowledge bases. Azure/GitHub-wiki Markdown in.",
+  "order": 2,
+  "build": true,
+  "fill": ["source/*.md", "artifact.json pages"],
+  "tint": "#d9eef0",
+  "ink": "#0f6e74",
+  "icon": "<path d=\"M4 5a1 1 0 0 1 1-1h5a2 2 0 0 1 2 2v14a1.5 1.5 0 0 0-1.5-1.5H5a1 1 0 0 1-1-1z\"/><path d=\"M20 5a1 1 0 0 0-1-1h-5a2 2 0 0 0-2 2v14a1.5 1.5 0 0 1 1.5-1.5H19a1 1 0 0 0 1-1z\"/>"
+}

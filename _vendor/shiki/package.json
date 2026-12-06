@@ -1,0 +1,8 @@
+{
+  "name": "agent-artifacts-shiki",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "shiki": "4.5.0"
+  }
+}

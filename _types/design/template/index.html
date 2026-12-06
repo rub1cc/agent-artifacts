@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}</title>
+<meta name="description" content="{{DESCRIPTION}}">
+<link rel="stylesheet" href="{{ROOT}}_types/_base/base.css">
+<link rel="stylesheet" href="{{ROOT}}_types/design/canvas.css">
+<style>
+  /* Design tokens and styles for the boards. Scope everything under .board so the canvas UI is unaffected. */
+  .board { --ink: #111; --paper: #fff; --brand: #2563eb; font-family: var(--font); }
+  .board .hero { height: 100%; display: flex; flex-direction: column; justify-content: center; padding: 0 120px; gap: 24px; }
+  .board .hero h1 { font-size: 72px; letter-spacing: -.04em; line-height: 1.02; color: var(--ink); max-width: 900px; }
+  .board .hero p { font-size: 22px; color: #555; max-width: 640px; margin: 0; }
+  .board .cta { align-self: flex-start; background: var(--ink); color: #fff; border-radius: 10px; padding: 14px 22px; font-weight: 600; font-size: 17px; }
+  .board.mobile .hero { padding: 0 24px; }
+  .board.mobile .hero h1 { font-size: 40px; }
+  .board.mobile .hero p { font-size: 17px; }
+</style>
+</head>
+<body class="canvas">
+<header class="canvas-head no-print">
+  <h1>{{TITLE}}</h1>
+  <p>{{DESCRIPTION}}</p>
+</header>
+<div class="viewport">
+  <div class="world">
+
+    <figure class="board" data-name="Desktop" style="width:1440px;height:900px">
+      <div class="hero">
+        <h1>{{TITLE}}</h1>
+        <p>One sentence that says what this is and who it is for.</p>
+        <a class="cta">Primary action</a>
+      </div>
+    </figure>
+
+    <figure class="board mobile" data-name="Mobile" style="width:390px;height:844px">
+      <div class="hero">
+        <h1>{{TITLE}}</h1>
+        <p>One sentence that says what this is and who it is for.</p>
+        <a class="cta">Primary action</a>
+      </div>
+    </figure>
+
+  </div>
+</div>
+<script src="{{ROOT}}_types/design/canvas.js"></script>
+</body>
+</html>

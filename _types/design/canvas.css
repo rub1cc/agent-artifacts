@@ -1,0 +1,33 @@
+/* Canvas: artboards on a pannable, zoomable surface. Used by the design and diagram types. */
+html, body { height: 100%; }
+body.canvas { margin: 0; overflow: hidden; background: var(--hover); }
+.viewport { position: fixed; inset: 0; overflow: hidden; cursor: default; touch-action: none;
+  background-image: radial-gradient(circle, var(--line-2) 1px, transparent 1px); background-size: calc(24px * var(--z, 1)) calc(24px * var(--z, 1)); background-position: var(--bgx, 0) var(--bgy, 0); }
+.viewport.panning { cursor: grabbing; }
+.world { position: absolute; left: 0; top: 0; transform-origin: 0 0; display: flex; align-items: flex-start; gap: 120px; padding: 80px; width: max-content; }
+.world.rows { flex-direction: column; }
+.frame { position: relative; flex: none; }
+.board { position: relative; margin: 0; flex: none; background: #fff; color: #0a0a0a; box-shadow: 0 0 0 1px rgba(0,0,0,.06), 0 8px 30px rgba(0,0,0,.08); overflow: hidden; }
+.board.auto { width: max-content; height: max-content; padding: 48px; background: var(--bg); color: var(--fg); border-radius: 12px; }
+.board.themed { background: var(--bg); color: var(--fg); }
+.board.auto pre.mermaid svg { max-width: none !important; }
+.board-label { position: absolute; left: 0; bottom: 100%; max-width: 100%; overflow: hidden; text-overflow: ellipsis; margin-bottom: 10px; font: 500 calc(13px / var(--z, 1)) var(--font); color: var(--muted); white-space: nowrap; cursor: pointer; transform-origin: 0 100%; }
+.board-label:hover { color: var(--fg); }
+.board-label span { color: var(--muted); font-weight: 400; margin-left: .6em; opacity: .8; }
+.group { display: flex; gap: 80px; align-items: flex-start; }
+
+.canvas-head { position: fixed; left: 16px; top: 14px; z-index: 10; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 8px 14px; box-shadow: var(--shadow); max-width: 420px; }
+.canvas-head h1 { font-size: 15px; font-weight: 600; letter-spacing: 0; }
+.canvas-head p { margin: 2px 0 0; font-size: 13px; color: var(--muted); line-height: 1.4; }
+.canvas-tools { position: fixed; right: 16px; bottom: 16px; z-index: 10; display: flex; align-items: center; gap: 2px; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 4px; box-shadow: var(--shadow); font: 500 13px var(--font); }
+.canvas-tools button { border: 0; background: none; color: var(--fg-2); height: 30px; min-width: 30px; padding: 0 8px; border-radius: 7px; cursor: pointer; font: inherit; }
+.canvas-tools button:hover { background: var(--hover); color: var(--fg); }
+.canvas-tools .zoom { min-width: 52px; text-align: center; font-variant-numeric: tabular-nums; color: var(--fg-2); }
+
+@media print {
+  body.canvas { overflow: visible; background: #fff; }
+  .viewport { position: static; background: none; }
+  .world { position: static; transform: none !important; flex-direction: column; gap: 24px; padding: 0; }
+  .canvas-head, .canvas-tools, .board-label { display: none; }
+  .board { box-shadow: none; break-inside: avoid; break-after: page; }
+}

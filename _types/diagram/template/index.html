@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}</title>
+<meta name="description" content="{{DESCRIPTION}}">
+<link rel="stylesheet" href="{{ROOT}}_types/_base/base.css">
+<link rel="stylesheet" href="{{ROOT}}_types/design/canvas.css">
+<style>
+  .board .caption { margin: 16px 0 0; max-width: 640px; font-size: 14px; }
+  .board h2 { font-size: 18px; margin-bottom: 20px; }
+</style>
+</head>
+<body class="canvas" data-mermaid="natural">
+<header class="canvas-head no-print">
+  <h1>{{TITLE}}</h1>
+  <p>{{DESCRIPTION}}</p>
+</header>
+<div class="viewport">
+  <div class="world">
+
+    <figure class="board auto" data-name="Flow">
+      <h2>Request flow</h2>
+<pre class="mermaid">
+flowchart LR
+  user([User]) --> ui[Web app]
+  ui --> api[API]
+  api --> db[(Database)]
+  api -.-> queue[[Queue]]
+</pre>
+      <p class="caption">What the reader should notice in this diagram.</p>
+    </figure>
+
+  </div>
+</div>
+<script src="{{ROOT}}_vendor/mermaid/11.17.2/mermaid.min.js"></script>
+<script src="{{ROOT}}_types/_base/mermaid-theme.js"></script>
+<script src="{{ROOT}}_types/design/canvas.js"></script>
+<script>artMermaid.run().then(() => Canvas.refresh())</script>
+</body>
+</html>

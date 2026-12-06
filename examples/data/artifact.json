@@ -1,0 +1,9 @@
+{
+  "type": "data",
+  "title": "Fieldnote growth dashboard",
+  "description": "Example dashboard: KPI tiles, trend lines, stacked and horizontal bars, a range switch and a table.",
+  "project": "examples",
+  "created": "2026-12-06",
+  "updated": "2026-12-06",
+  "sample": true
+}

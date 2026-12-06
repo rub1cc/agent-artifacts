@@ -1,0 +1,10 @@
+{
+  "label": "Diagram",
+  "summary": "Flowcharts, sequence, state, architecture and ER diagrams on a pan-and-zoom canvas. Mermaid or hand-drawn SVG.",
+  "order": 6,
+  "build": false,
+  "fill": ["index.html (the .board diagrams)"],
+  "tint": "#d7ecd9",
+  "ink": "#2b7a3a",
+  "icon": "<rect x=\"3\" y=\"4\" width=\"7\" height=\"5\" rx=\"1\"/><rect x=\"14\" y=\"15\" width=\"7\" height=\"5\" rx=\"1\"/><rect x=\"14\" y=\"4\" width=\"7\" height=\"5\" rx=\"1\"/><path d=\"M10 6.5h4M17.5 9v6M6.5 9v8.5H14\"/>"
+}

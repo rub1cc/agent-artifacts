@@ -1,0 +1,9 @@
+{
+  "type": "app",
+  "title": "Fieldnote plan calculator",
+  "description": "Example app: pick a plan, seats and billing cycle; see the cost, saved between visits.",
+  "project": "examples",
+  "created": "2026-12-06",
+  "updated": "2026-12-06",
+  "sample": true
+}

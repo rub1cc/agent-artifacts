@@ -1,0 +1,33 @@
+/* Artifact actions menu, submenu, dialogs and toast. Shared by the gallery (index.html) and the viewer (view.html). */
+.ctx { position: fixed; z-index: 60; min-width: 250px; background: var(--bg); border: 1px solid var(--line-2); border-radius: 16px; box-shadow: 0 16px 40px rgba(0,0,0,.12), 0 2px 8px rgba(0,0,0,.05); padding: 6px; animation: ctx-pop .12s ease-out; }
+.ctx[hidden] { display: none; }
+@keyframes ctx-pop { from { opacity: 0; transform: translateY(-4px) scale(.98); } }
+.ctx button { display: flex; align-items: center; gap: 14px; width: 100%; height: 44px; padding: 0 12px; border: 0; background: none; color: var(--fg); font: 400 16px var(--font); text-align: left; border-radius: 10px; cursor: pointer; }
+.ctx button:hover, .ctx button:focus-visible, .ctx button.on { background: var(--hover); outline: none; }
+.ctx button svg { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.ctx button .k { margin-left: auto; color: var(--muted); font-size: 15px; }
+.ctx button .chev { margin-left: auto; width: 18px; height: 18px; color: var(--muted); }
+.ctx button.danger { color: var(--red); }
+.ctx button:disabled { color: var(--muted); cursor: default; background: none; }
+.ctx hr { margin: 6px 10px; border: 0; border-top: 1px solid var(--line); }
+.ctx .head { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); padding: 8px 12px 4px; }
+.ctx .info { padding: 8px 12px 6px; font-size: 14.5px; color: var(--muted); line-height: 1.45; }
+.ctx .info b { display: block; font-weight: 500; color: var(--fg-2); font-size: 13px; font-family: var(--mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 300px; }
+.ctx.sub { max-height: min(420px, 70vh); overflow-y: auto; min-width: 240px; }
+.ctx.sub button { height: 38px; font-size: 15px; gap: 10px; }
+.ctx.sub button svg { width: 18px; height: 18px; color: var(--muted); }
+.ctx.sub .here { margin-left: auto; font-size: 12px; color: var(--muted); }
+
+.ask { border: 1px solid var(--line-2); border-radius: 18px; padding: 0; width: min(440px, calc(100vw - 32px)); background: var(--bg); color: var(--fg); box-shadow: var(--shadow); }
+.ask::backdrop { background: rgba(0,0,0,.25); }
+.ask form { padding: 22px 24px 20px; display: grid; gap: 14px; }
+.ask h2 { font-size: 19px; }
+.ask p { margin: 0; color: var(--fg-2); font-size: 15px; }
+.ask input { width: 100%; height: 40px; font-size: 15px; }
+.ask .err { color: var(--red); font-size: 13.5px; min-height: 1em; margin-top: -6px; }
+.ask .btns { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+.btn.danger { background: var(--red); border-color: var(--red); color: #fff; }
+.btn.danger:hover { opacity: .9; background: var(--red); }
+
+.toast { position: fixed; left: 50%; bottom: 28px; transform: translate(-50%, 8px); opacity: 0; background: var(--fg); color: var(--bg); font-size: 14px; padding: 8px 14px; border-radius: 8px; transition: opacity .15s, transform .15s; pointer-events: none; z-index: 70; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }

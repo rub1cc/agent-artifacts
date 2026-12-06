@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Artifact</title>
+<link rel="stylesheet" href="/_types/_base/base.css">
+<link rel="stylesheet" href="/_gallery/actions.css">
+<style>
+  html, body { height: 100%; }
+  body { display: flex; flex-direction: column; overflow: hidden; }
+  .bar { flex: none; height: 52px; display: flex; align-items: center; gap: 6px; padding: 0 10px; border-bottom: 1px solid var(--line); background: var(--bg); }
+  .home { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 10px 0 8px; border-radius: 10px; color: var(--fg-2); font-size: 14.5px; font-weight: 500; flex: none; }
+  .home:hover { background: var(--hover); color: var(--fg); text-decoration: none; }
+  .home svg, .icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .sep { color: var(--line-2); font-size: 18px; flex: none; }
+  .crumbs { display: flex; align-items: center; gap: 4px; min-width: 0; flex: 0 1 auto; overflow: hidden; font-size: 14.5px; color: var(--muted); white-space: nowrap; }
+  .crumbs a { color: var(--muted); padding: 4px 6px; border-radius: 8px; }
+  .crumbs a:hover { background: var(--hover); color: var(--fg); text-decoration: none; }
+  .crumbs .slash { color: var(--line-2); }
+  .title { display: inline-flex; align-items: center; gap: 8px; height: 36px; min-width: 0; max-width: 560px; padding: 0 10px 0 8px; border: 0; border-radius: 10px; background: var(--hover); color: var(--fg); font: 500 15px var(--font); cursor: pointer; }
+  .title:hover, .title[aria-expanded="true"] { background: color-mix(in srgb, var(--fg) 9%, var(--bg)); }
+  .title .ic { width: 22px; height: 22px; border-radius: 6px; display: grid; place-items: center; background: var(--tint, transparent); flex: none; }
+  .title .ic svg { width: 15px; height: 15px; fill: none; stroke: var(--ink, var(--muted)); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .title .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .title .chev { width: 16px; height: 16px; flex: none; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .title .sample { font-size: 11px; padding: 0 7px; flex: none; }
+  .spacer { flex: 1; }
+  .icon { width: 36px; height: 36px; display: grid; place-items: center; border: 0; background: none; color: var(--fg-2); border-radius: 10px; cursor: pointer; flex: none; }
+  .icon:hover { background: var(--hover); color: var(--fg); text-decoration: none; }
+  iframe { flex: 1; width: 100%; border: 0; display: block; background: var(--bg); }
+  .missing { margin: 80px auto; text-align: center; color: var(--muted); }
+  @media (max-width: 640px) { .home span, .crumbs, .sep { display: none; } .title { max-width: none; flex: 1; } }
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="home" href="/" title="All artifacts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span>Artifacts</span></a>
+  <span class="sep" aria-hidden="true">/</span>
+  <nav class="crumbs" id="crumbs" aria-label="Folder"></nav>
+  <button class="title" id="title" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Artifact menu">
+    <span class="ic" id="ic"></span><span class="name" id="name">Loading…</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+  </button>
+  <span class="spacer"></span>
+  <button class="icon" id="reload" type="button" title="Reload" aria-label="Reload"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
+  <a class="icon" id="raw" target="_blank" title="Open without the bar" aria-label="Open without the bar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
+</header>
+<iframe id="frame" title="Artifact" allow="clipboard-write; fullscreen"></iframe>
+
+<script src="/_gallery/actions.js"></script>
+<script>
+  const $ = id => document.getElementById(id)
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
+  const enc = p => p.split('/').map(encodeURIComponent).join('/')
+  const frame = $('frame')
+  let items = [], types = [], item = null
+
+  const pathFromUrl = () => decodeURIComponent(location.pathname.replace(/^\/view\/?/, '')).replace(/\/+$/, '')
+
+  function ago(ts) {
+    const s = Date.now() / 1000 - ts
+    if (s < 60) return 'just now'
+    const units = [[86400 * 365, 'year'], [86400 * 30, 'month'], [86400 * 7, 'week'], [86400, 'day'], [3600, 'hour'], [60, 'minute']]
+    for (const [n, u] of units) if (s >= n) { const v = Math.floor(s / n); return `${v} ${u}${v > 1 ? 's' : ''} ago` }
+  }
+
+  async function fetchAll() {
+    const [a, t] = await Promise.all([fetch('/api/artifacts').then(r => r.json()), fetch('/api/types').then(r => r.json())])
+    items = a.items; types = t
+  }
+
+  function show(path, { navigate = true, hash = location.hash } = {}) {
+    item = items.find(i => i.path === path)
+    if (!item) {
+      document.title = 'Not found · Artifacts'
+      $('name').textContent = path || 'Not found'
+      frame.replaceWith(Object.assign(document.createElement('p'), { className: 'missing', innerHTML: `No artifact at <code>${esc(path)}</code>. <a href="/">Back to all artifacts</a>` }))
+      return
+    }
+    const t = types.find(x => x.id === item.type)
+    document.title = `${item.title} · Artifacts`
+    $('name').textContent = item.title
+    $('title').title = item.description || item.title
+    $('title').style.cssText = t ? `--tint:${t.tint};--ink:${t.ink}` : ''
+    $('ic').innerHTML = `<svg viewBox="0 0 24 24">${t ? t.icon : '<path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/>'}</svg>`
+    const parts = item.path.split('/')
+    $('crumbs').innerHTML = parts.slice(0, -1).map((p, k) => {
+      const sub = parts.slice(0, k + 1).join('/')
+      const isArtifact = items.some(i => i.path === sub)
+      const href = isArtifact ? `/view/${enc(sub)}/` : `/?project=${encodeURIComponent(parts[0])}`
+      return `<a href="${href}">${esc(p)}</a><span class="slash">/</span>`
+    }).join('')
+    $('raw').href = item.url + hash
+    const url = `/view/${enc(item.path)}/${hash}`
+    if (location.pathname + location.hash !== url) history.replaceState(null, '', url)
+    if (navigate) frame.src = item.url + hash
+  }
+
+  // Keep the bar in step with the frame: hash changes (wiki pages, slides) and links to other artifacts.
+  frame.addEventListener('load', () => {
+    let win
+    try { win = frame.contentWindow; void win.location.pathname } catch { return }
+    const sync = () => {
+      const p = decodeURIComponent(win.location.pathname).replace(/^\//, '').replace(/\/(index\.html)?$/, '')
+      if (item && p !== item.path && items.some(i => i.path === p)) show(p, { navigate: false, hash: win.location.hash })
+      else if (item) { history.replaceState(null, '', `/view/${enc(item.path)}/${win.location.hash}`); $('raw').href = item.url + win.location.hash }
+    }
+    win.addEventListener('hashchange', sync)
+    sync()
+  })
+
+  $('reload').onclick = () => frame.contentWindow.location.reload()
+  $('title').onclick = e => {
+    if (!item) return
+    const t = types.find(x => x.id === item.type)
+    const nested = items.filter(i => i.path.startsWith(item.path + '/')).length
+    Actions.open(e.currentTarget, item, {
+      align: 'left', nested,
+      info: `Edited ${ago(item.updated)}${t ? ' · ' + esc(t.label) : ''}${item.sample ? ' · sample' : ''}<b>${esc(item.path)}</b>`,
+      extra: [
+        { id: 'tab', label: 'Open without the bar', key: 'O', icon: '<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>', run: () => open($('raw').href, '_blank') },
+        { id: 'link', label: 'Copy link', key: 'C', icon: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>', run: () => copy(location.href, 'Link copied') },
+        { id: 'path', label: 'Copy file path', icon: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>', run: () => fetch('/api/artifacts').then(r => r.json()).then(d => copy(`${d.root}/${item.path}/index.html`, 'Path copied')) },
+      ],
+      onDone: async (action, r) => {
+        if (action === 'delete') { location.href = '/'; return }
+        await fetchAll()
+        show(r.path, { navigate: action === 'move', hash: frame.contentWindow?.location.hash || '' })
+        if (action === 'rename') frame.contentWindow.location.reload()
+      },
+    })
+  }
+  async function copy(text, msg) {
+    try { await navigator.clipboard.writeText(text); Actions.say(msg) } catch { Actions.say(text) }
+  }
+
+  fetchAll().then(() => show(pathFromUrl()))
+</script>
+</body>
+</html>

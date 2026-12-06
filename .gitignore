@@ -1,0 +1,24 @@
+# agent-artifacts keeps the system and your artifacts in one folder.
+# Only the system is tracked: everything is ignored, then the system folders are allowed back.
+# Your projects (any other top-level folder) and index.md never reach git.
+/*
+!/.gitignore
+!/README.md
+!/LICENSE
+!/_bin/
+!/_gallery/
+!/_skill/
+!/_types/
+!/_vendor/
+!/examples/
+
+# Local state inside the system folders
+/_gallery/.cache/
+/_skill/.backup/
+/_vendor/shiki/node_modules/
+__pycache__/
+*.pyc
+.DS_Store
+
+# Build outputs of the examples (agent-artifacts build --pdf)
+/examples/*/pdf/

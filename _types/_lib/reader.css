@@ -1,0 +1,118 @@
+/* Reader layout for the doc and wiki types. Built pages link base.css, then this file.
+   wiki: sidebar (pages and their sections) | content | rail (subsections of the section in view)
+   doc:  content | rail (sections of the page)
+   doc.a4: the content sits on an A4 sheet on screen and prints as A4. */
+
+body.reader { font-size: 18px; line-height: 1.65; }
+
+.shell { display: grid; grid-template-columns: 272px minmax(0, 1fr) 232px; min-height: 100vh; }
+body.doc .shell { grid-template-columns: minmax(0, 1fr) 232px; }
+
+/* Sidebar */
+.side { position: sticky; top: 0; height: 100vh; overflow-y: auto; border-right: 1px solid var(--line); padding: 28px 16px 20px; display: flex; flex-direction: column; gap: 22px; font-size: 15px; }
+.brand { padding: 0 8px; }
+.brand-title { font-size: 17px; font-weight: 600; line-height: 1.3; color: var(--fg); }
+.brand-sub { font-size: 14px; color: var(--muted); line-height: 1.45; margin-top: 4px; }
+.nav { display: flex; flex-direction: column; gap: 2px; }
+.nav-page { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 7px 10px; border-radius: 8px; color: var(--fg-2); font-weight: 500; }
+.nav-page:hover { background: var(--hover); text-decoration: none; }
+.nav-page[aria-current="page"] { background: var(--hover); color: var(--fg); }
+.nav-hint { font-size: 12px; color: var(--muted); font-weight: 400; }
+.nav-sections { display: none; margin: 4px 0 8px 18px; padding-left: 10px; border-left: 1px solid var(--line); }
+.nav-page[aria-current="page"] + .nav-sections { display: block; }
+.nav-sections a { display: block; position: relative; padding: 4px 8px; font-size: 14px; line-height: 1.4; color: var(--muted); border-radius: 6px; }
+.nav-sections a:hover { color: var(--fg); text-decoration: none; }
+.nav-sections a[aria-current="true"] { color: var(--fg); font-weight: 500; }
+.nav-sections a[aria-current="true"]::before { content: ''; position: absolute; left: -11px; top: 6px; bottom: 6px; width: 2px; background: var(--fg); border-radius: 2px; }
+.side-foot { margin-top: auto; padding: 0 8px; font-size: 13px; color: var(--muted); }
+
+/* Content */
+.content { min-width: 0; padding: 56px 56px 120px; }
+.page { max-width: var(--wide); margin: 0 auto; position: relative; }
+body.wiki .page:not(.current) { display: none; }
+.page > :is(p, ul, ol, h1, h3, h4, blockquote, .meta, .lead) { max-width: var(--measure); }
+.page > h1 { margin: 0 0 18px; padding-right: 220px; }
+.page > h1 + p, .page > .meta + p { font-size: 20px; line-height: 1.6; color: var(--fg-2); }
+.page > h2 { margin: 72px 0 16px; padding-top: 28px; border-top: 1px solid var(--line); scroll-margin-top: 24px; }
+.page > h3 { margin: 40px 0 12px; scroll-margin-top: 24px; }
+.page > h4 { margin: 28px 0 8px; }
+.page ul, .page ol { padding-left: 24px; margin: 0 0 18px; }
+.page li { margin: 6px 0; }
+.page li > ul, .page li > ol { margin: 6px 0 0; }
+.page img { border-radius: var(--radius); border: 1px solid var(--line); }
+.page .task { color: var(--muted); }
+.page ul.toc { list-style: none; padding: 14px 18px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--soft); }
+.page ul.toc li { margin: 3px 0; }
+.page > hr:last-of-type ~ p { font-size: 14px; color: var(--muted); }
+
+.meta { display: flex; flex-wrap: wrap; gap: 6px 22px; font-size: 14px; color: var(--muted); margin: -4px 0 22px; }
+.meta b { color: var(--fg-2); font-weight: 500; margin-right: 6px; }
+
+/* Page tools: Copy page split button with a menu (Copy page, View as Markdown, Download PDF) */
+.tools { position: absolute; right: 0; top: 4px; z-index: 5; }
+.split { display: flex; }
+.split button { display: inline-flex; align-items: center; justify-content: center; height: 38px; font: 500 14.5px var(--font); color: var(--fg); cursor: pointer; transition: background .15s ease, border-color .15s ease; }
+.split svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.split-main { gap: 9px; min-width: 132px; padding: 0 16px 0 14px; background: var(--bg); border: 1px solid var(--line-2); border-radius: 8px 0 0 8px; }
+.split-main:hover { background: var(--hover); }
+.split-toggle { width: 40px; background: var(--soft); border: 1px solid var(--line-2); border-left: 0; border-radius: 0 8px 8px 0; color: var(--fg-2); }
+.split-toggle:hover { background: var(--hover); }
+.split-toggle svg { transition: transform .15s ease; }
+.split-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+.tools-menu { position: absolute; right: 0; top: calc(100% + 8px); width: 320px; padding: 6px; background: var(--bg); border: 1px solid var(--line-2); border-radius: 14px; box-shadow: var(--shadow); animation: tools-in .14s ease-out; }
+.tools-menu[hidden] { display: none; }
+@keyframes tools-in { from { opacity: 0; transform: translateY(-4px) scale(.98); } }
+.tools-menu button { display: flex; align-items: flex-start; gap: 14px; width: 100%; padding: 11px 12px; border: 0; background: none; color: var(--fg); text-align: left; border-radius: 9px; cursor: pointer; font: inherit; }
+.tools-menu button:hover, .tools-menu button:focus-visible { background: var(--hover); outline: none; }
+.tools-menu svg { width: 20px; height: 20px; flex: none; margin-top: 2px; fill: none; stroke: var(--fg-2); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.tools-menu b { display: block; font-size: 15px; font-weight: 500; line-height: 1.4; }
+.tools-menu small { display: block; font-size: 13.5px; line-height: 1.4; color: var(--muted); margin-top: 2px; }
+@media (prefers-reduced-motion: reduce) { .tools-menu { animation: none; } .split-toggle svg { transition: none; } }
+.toast { position: fixed; left: 50%; bottom: 28px; transform: translate(-50%, 8px); opacity: 0; background: var(--fg); color: var(--bg); font-size: 14px; padding: 8px 14px; border-radius: 8px; transition: opacity .15s, transform .15s; pointer-events: none; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* Rail */
+.rail { position: sticky; top: 0; height: 100vh; overflow-y: auto; padding: 64px 24px 24px 8px; font-size: 14px; }
+.rail[data-empty="true"] > * { display: none; }
+.rail-title { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px; }
+.rail nav a { display: block; padding: 4px 0 4px 12px; border-left: 1px solid var(--line); color: var(--muted); line-height: 1.4; }
+.rail nav a.sub { padding-left: 24px; font-size: 13.5px; }
+.rail nav a:hover { color: var(--fg); text-decoration: none; }
+.rail nav a[aria-current="true"] { color: var(--fg); border-left-color: var(--fg); }
+
+/* A4 doc */
+body.doc.a4 { background: var(--soft); }
+body.doc.a4 .content { padding: 40px 24px 80px; }
+body.doc.a4 .page { max-width: 210mm; min-height: 297mm; background: var(--bg); border: 1px solid var(--line); border-radius: 4px; box-shadow: var(--shadow); padding: 22mm 20mm; font-size: 16px; }
+body.doc.a4 .page > h1 { font-size: 32px; }
+body.doc.a4 .page > h2 { margin-top: 40px; font-size: 23px; }
+body.doc.a4 .tools { right: -4px; top: -48px; }
+
+@media (max-width: 1280px) {
+  .shell { grid-template-columns: 272px minmax(0, 1fr); }
+  body.doc .shell { grid-template-columns: minmax(0, 1fr); }
+  .rail { display: none; }
+}
+@media (max-width: 860px) {
+  .shell, body.doc .shell { grid-template-columns: minmax(0, 1fr); }
+  .side { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--line); padding: 20px 12px; }
+  .nav-sections, .side-foot { display: none !important; }
+  .content { padding: 28px 20px 80px; }
+  .page > h1 { font-size: 32px; padding-right: 0; }
+  .tools { position: static; margin-bottom: 18px; }
+  body.doc.a4 .page { padding: 28px 22px; min-height: 0; }
+  body.doc.a4 .tools { position: static; }
+}
+
+@media print {
+  @page { margin: 16mm 14mm; }
+  body.reader { font-size: 12pt; background: #fff; }
+  .shell { display: block; }
+  .side, .rail, .tools, .toast { display: none !important; }
+  .content { padding: 0; }
+  .page > h1 { padding-right: 0; }
+  .page > h1 + p { font-size: 13pt; }
+  .page > h2 { margin-top: 28px; }
+  body.doc.a4 .page { border: 0; box-shadow: none; padding: 0; min-height: 0; max-width: none; }
+  body.doc.a4 { background: #fff; }
+}

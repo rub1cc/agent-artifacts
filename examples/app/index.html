@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fieldnote plan calculator</title>
+<meta name="description" content="Example app: pick a plan, seats and billing cycle; see the cost, saved between visits.">
+<link rel="stylesheet" href="../../_types/_base/base.css">
+<style>
+  .app { max-width: 1040px; margin: 0 auto; padding: 48px 24px 96px; }
+  .app-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 32px; flex-wrap: wrap; }
+  .app-head h1 { font-size: 32px; }
+  .app-head p { margin: 6px 0 0; color: var(--fg-2); max-width: 560px; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+  .panel { border: 1px solid var(--line); border-radius: 14px; padding: 22px; background: var(--bg); }
+  .panel h2 { font-size: 15px; font-weight: 600; letter-spacing: 0; margin-bottom: 14px; }
+  .plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 26px; }
+  .plan { position: relative; text-align: left; border: 1px solid var(--line-2); background: var(--bg); color: var(--fg); border-radius: 12px; padding: 14px; cursor: pointer; font: inherit; display: grid; gap: 4px; }
+  .plan:hover { background: var(--soft); }
+  .plan[aria-checked="true"] { border-color: var(--fg); box-shadow: 0 0 0 1px var(--fg); }
+  .plan b { font-size: 15px; font-weight: 600; }
+  .plan .price { font-size: 13.5px; color: var(--fg-2); }
+  .plan .note { font-size: 12.5px; color: var(--muted); }
+  .row { display: grid; gap: 8px; margin-bottom: 22px; }
+  .row label { font-size: 14px; font-weight: 500; display: flex; justify-content: space-between; }
+  .row label output { color: var(--fg-2); font-variant-numeric: tabular-nums; }
+  .seats { display: grid; grid-template-columns: 1fr 96px; gap: 12px; align-items: center; }
+  input[type="range"] { width: 100%; accent-color: var(--fg); padding: 0; border: 0; }
+  input[type="number"] { width: 100%; text-align: right; font-variant-numeric: tabular-nums; }
+  .seg { display: inline-flex; background: var(--hover); border-radius: 9px; padding: 3px; gap: 2px; }
+  .seg button { border: 0; background: transparent; color: var(--fg-2); font: 500 14px var(--font); height: 32px; padding: 0 14px; border-radius: 7px; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--bg); color: var(--fg); box-shadow: 0 1px 2px rgba(0,0,0,.1); }
+  .seg .save { color: var(--green); font-size: 12px; margin-left: 4px; }
+  .check { display: flex; gap: 10px; align-items: flex-start; font-size: 14.5px; padding: 10px 0; border-top: 1px solid var(--line); cursor: pointer; }
+  .check input { margin-top: 3px; accent-color: var(--fg); width: 16px; height: 16px; }
+  .check span small { display: block; color: var(--muted); font-size: 13px; }
+  .check.off { opacity: .5; cursor: not-allowed; }
+  .total { position: sticky; top: 24px; }
+  .big { font-size: 44px; font-weight: 650; letter-spacing: -.03em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .per { color: var(--muted); font-size: 14px; margin-top: 4px; }
+  .lines { margin: 20px 0; border-top: 1px solid var(--line); }
+  .lines div { display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 14.5px; font-variant-numeric: tabular-nums; }
+  .lines div span:first-child { color: var(--fg-2); }
+  .lines .saving span:last-child { color: var(--green); }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .compare { margin-top: 20px; }
+  .compare .table { margin: 0; }
+  .compare tr.on td { background: var(--soft); font-weight: 600; }
+  .toast { position: fixed; left: 50%; bottom: 28px; transform: translate(-50%, 8px); opacity: 0; background: var(--fg); color: var(--bg); font-size: 14px; padding: 8px 14px; border-radius: 8px; transition: opacity .15s, transform .15s; pointer-events: none; }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  @media (max-width: 820px) { .layout { grid-template-columns: 1fr; } .plans { grid-template-columns: 1fr; } .total { position: static; } }
+</style>
+</head>
+<body>
+<main class="app">
+  <header class="app-head">
+    <div>
+      <h1>Fieldnote plan calculator</h1>
+      <p>Choose a plan, the number of people and how you pay. The price updates as you go, and your choices are kept for next time.</p>
+    </div>
+    <span class="sample">Sample prices</span>
+  </header>
+
+  <div class="layout">
+    <section class="panel" aria-label="Choices">
+      <h2>Plan</h2>
+      <div class="plans" role="radiogroup" aria-label="Plan" id="plans"></div>
+
+      <div class="row">
+        <label for="seatsRange">People <output id="seatsOut"></output></label>
+        <div class="seats">
+          <input type="range" id="seatsRange" min="1" max="500" aria-label="People">
+          <input type="number" id="seatsNum" min="1" max="5000" aria-label="People, exact number">
+        </div>
+      </div>
+
+      <div class="row">
+        <label>Billing</label>
+        <div class="seg" role="group" aria-label="Billing">
+          <button type="button" data-cycle="monthly">Monthly</button>
+          <button type="button" data-cycle="yearly">Yearly <span class="save">2 months free</span></button>
+        </div>
+      </div>
+
+      <h2 style="margin-top:6px">Add-ons</h2>
+      <label class="check" id="storageRow"><input type="checkbox" id="storage"><span>Extra storage, 100 GB per person<small>$2 per person a month</small></span></label>
+      <label class="check" id="supportRow"><input type="checkbox" id="support"><span>Priority support<small>$50 a month for the whole team. Teams and Education only</small></span></label>
+    </section>
+
+    <aside class="panel total" aria-live="polite">
+      <h2>Your price</h2>
+      <div class="big" id="big"></div>
+      <div class="per" id="per"></div>
+      <div class="lines" id="lines"></div>
+      <div class="actions">
+        <button class="btn primary" type="button" id="copy">Copy quote</button>
+        <button class="btn" type="button" id="csv">Download CSV</button>
+        <button class="btn" type="button" id="reset">Reset</button>
+      </div>
+    </aside>
+  </div>
+
+  <section class="panel compare" aria-label="Compare plans">
+    <h2>Every plan for <span id="cmpSeats"></span></h2>
+    <div class="table"><table>
+      <thead><tr><th>Plan</th><th class="num">Per person / month</th><th class="num">Monthly billing, per year</th><th class="num">Yearly billing</th><th>Fits</th></tr></thead>
+      <tbody id="cmp"></tbody>
+    </table></div>
+  </section>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+  // Sample price list: invented for this example.
+  const PLANS = {
+    personal: { name: 'Personal', price: 6, note: 'For one person', min: 1, max: 1 },
+    teams: { name: 'Teams', price: 10, note: 'Shared notes and admin', min: 2, max: 5000 },
+    education: { name: 'Education', price: 2, note: 'Schools, from 50 people', min: 50, max: 5000 },
+  }
+  const KEY = 'artifact:Fieldnote plan calculator'
+  const DEFAULTS = { plan: 'teams', seats: 25, cycle: 'yearly', storage: false, support: false }
+  const state = { ...DEFAULTS, ...JSON.parse(localStorage.getItem(KEY) || '{}') }
+  const $ = id => document.getElementById(id)
+  const money = v => new Intl.NumberFormat('en', { style: 'currency', currency: 'USD', maximumFractionDigits: v % 1 ? 2 : 0 }).format(v)
+
+  function quote(planId, s = state) {
+    const p = PLANS[planId]
+    const seats = Math.min(Math.max(s.seats, p.min), p.max)
+    const base = p.price * seats
+    const storage = s.storage ? 2 * seats : 0
+    const support = s.support && planId !== 'personal' ? 50 : 0
+    const monthly = base + storage + support
+    const months = s.cycle === 'yearly' ? 10 : 12
+    return { seats, base, storage, support, monthly, year: monthly * months, saving: s.cycle === 'yearly' ? monthly * 2 : 0 }
+  }
+
+  function render() {
+    const p = PLANS[state.plan]
+    state.seats = Math.min(Math.max(state.seats, p.min), p.max)
+    localStorage.setItem(KEY, JSON.stringify(state))
+    $('plans').innerHTML = Object.entries(PLANS).map(([id, x]) =>
+      `<button type="button" class="plan" role="radio" aria-checked="${id === state.plan}" data-plan="${id}"><b>${x.name}</b><span class="price">${money(x.price)} per person / month</span><span class="note">${x.note}</span></button>`).join('')
+    $('seatsRange').min = p.min; $('seatsRange').max = Math.max(p.min, Math.min(p.max, 500))
+    $('seatsRange').value = state.seats; $('seatsNum').value = state.seats
+    $('seatsRange').disabled = $('seatsNum').disabled = p.min === p.max
+    $('seatsOut').textContent = `${state.seats} ${state.seats === 1 ? 'person' : 'people'}`
+    document.querySelectorAll('[data-cycle]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.cycle === state.cycle)))
+    $('storage').checked = state.storage
+    $('support').checked = state.support && state.plan !== 'personal'
+    $('support').disabled = state.plan === 'personal'
+    $('supportRow').classList.toggle('off', state.plan === 'personal')
+
+    const q = quote(state.plan)
+    const yearly = state.cycle === 'yearly'
+    $('big').textContent = yearly ? `${money(q.year)} / year` : `${money(q.monthly)} / month`
+    $('per').textContent = `${money((yearly ? q.year / 12 : q.monthly) / q.seats)} per person a month`
+    $('lines').innerHTML = [
+      [`${p.name}, ${q.seats} × ${money(p.price)}`, money(q.base) + ' / mo'],
+      q.storage && ['Extra storage', money(q.storage) + ' / mo'],
+      q.support && ['Priority support', money(q.support) + ' / mo'],
+      ['Monthly total', money(q.monthly)],
+      yearly && ['Billed yearly (10 months)', money(q.year)],
+    ].filter(Boolean).map(([a, b]) => `<div><span>${a}</span><span>${b}</span></div>`).join('') +
+      (yearly ? `<div class="saving"><span>You save</span><span>${money(q.saving)} a year</span></div>` : '')
+
+    $('cmpSeats').textContent = $('seatsOut').textContent
+    $('cmp').innerHTML = Object.keys(PLANS).map(id => {
+      const x = PLANS[id], m = quote(id, { ...state, cycle: 'monthly' }), y = quote(id, { ...state, cycle: 'yearly' })
+      const fits = state.seats >= x.min && state.seats <= x.max
+      return `<tr class="${id === state.plan ? 'on' : ''}"><td>${x.name}</td><td class="num">${money(x.price)}</td><td class="num">${money(m.year)}</td><td class="num">${money(y.year)}</td><td>${fits ? '<span class="chip ok">yes</span>' : `<span class="chip todo">${x.min === x.max ? '1 person' : 'from ' + x.min}</span>`}</td></tr>`
+    }).join('')
+  }
+
+  function say(t) { const el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(say.t); say.t = setTimeout(() => el.classList.remove('show'), 1600) }
+
+  $('plans').addEventListener('click', e => { const b = e.target.closest('[data-plan]'); if (b) { state.plan = b.dataset.plan; render() } })
+  $('plans').addEventListener('keydown', e => {
+    if (!['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp'].includes(e.key)) return
+    e.preventDefault()
+    const ids = Object.keys(PLANS), k = ids.indexOf(state.plan) + (['ArrowRight', 'ArrowDown'].includes(e.key) ? 1 : -1)
+    state.plan = ids[(k + ids.length) % ids.length]; render()
+    document.querySelector(`[data-plan="${state.plan}"]`).focus()
+  })
+  $('seatsRange').addEventListener('input', e => { state.seats = Number(e.target.value); render() })
+  $('seatsNum').addEventListener('change', e => { state.seats = Math.round(Number(e.target.value) || 1); render() })
+  document.querySelectorAll('[data-cycle]').forEach(b => b.addEventListener('click', () => { state.cycle = b.dataset.cycle; render() }))
+  $('storage').addEventListener('change', e => { state.storage = e.target.checked; render() })
+  $('support').addEventListener('change', e => { state.support = e.target.checked; render() })
+  $('reset').addEventListener('click', () => { Object.assign(state, DEFAULTS); render(); say('Reset') })
+  $('copy').addEventListener('click', async () => {
+    const text = [...$('lines').children].map(d => d.textContent.replace(/(\S)(\$)/, '$1: $2')).join('\n')
+    await navigator.clipboard.writeText(`Fieldnote quote (sample prices)\n${text}`).catch(() => {})
+    say('Quote copied')
+  })
+  $('csv').addEventListener('click', () => {
+    const rows = [['plan', 'people', 'billing', 'monthly_total_usd', 'yearly_total_usd']]
+    const q = quote(state.plan)
+    rows.push([PLANS[state.plan].name, q.seats, state.cycle, q.monthly, state.cycle === 'yearly' ? q.year : q.monthly * 12])
+    const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([rows.map(r => r.join(',')).join('\n')], { type: 'text/csv' })), download: 'fieldnote-quote.csv' })
+    a.click(); URL.revokeObjectURL(a.href)
+  })
+  render()
+</script>
+</body>
+</html>
